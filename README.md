@@ -56,7 +56,11 @@ The three password options can't be combined with each other, but any of them wo
 
 `python -m auditor --serve` starts a small web page at http://127.0.0.1:8765 and opens it in your browser. It has the same two checks as the command line, a password tab and a hash tab. The page talks to a Python process on your own computer, and the password is not saved or logged. Ctrl+C stops it.
 
-It is meant for local use only. I did not harden it for anything beyond that, so do not put it on a network. There is no framework and no build step, just three static files and the standard library, which is how the no-dependencies line stays true.
+It is meant for local use only. I did not harden it for anything beyond that, so do not put it on a network. There is no framework and no build step, just a few static files and the standard library, which is how the no-dependencies line stays true.
+
+![Password tab with the result for Summer2019!](docs/ui-password.png)
+
+![Hash tab with the result for an MD5 hash](docs/ui-hash.png)
 
 ## How the score works
 
@@ -122,7 +126,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-41 tests cover empty and very long passwords, common and strong passwords, each hash format, the algorithm override and a few CLI runs. A GitHub Actions workflow runs them on Python 3.10, 3.11 and 3.12.
+42 tests cover empty and very long passwords, common and strong passwords, each hash format, the algorithm override and a few CLI runs. A GitHub Actions workflow runs them on Python 3.10, 3.11 and 3.12.
 
 ## License
 

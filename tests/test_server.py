@@ -61,6 +61,12 @@ def test_index_page_and_static_whitelist(server):
         assert fetch(server, path)[0] == 404
 
 
+def test_favicon(server):
+    status, headers, _ = fetch(server, "/static/favicon.svg")
+    assert status == 200
+    assert headers["Content-Type"] == "image/svg+xml"
+
+
 def test_password_is_scored_but_never_repeated(server, capfd):
     password = "Kq9#Zm2$Xv7!"
     status, text = post(server, "/api/password", {"password": password})
