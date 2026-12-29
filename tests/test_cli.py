@@ -31,3 +31,9 @@ def test_algorithm_without_hash_is_a_usage_error():
     with pytest.raises(SystemExit) as exc:
         main(["--algorithm", "md5"])
     assert exc.value.code == 2
+
+
+def test_serve_cannot_be_combined_with_a_password():
+    with pytest.raises(SystemExit) as exc:
+        main(["--serve", "--password", "x"])
+    assert exc.value.code == 2

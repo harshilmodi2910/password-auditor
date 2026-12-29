@@ -46,8 +46,17 @@ Options:
 - `--algorithm NAME`: skip detection and name the hash type, needs `--hash`
 - `--wordlist FILE`: your own common password list instead of the bundled one
 - `--json`: JSON output
+- `--serve`: start the web page described below, only `--wordlist` from the options above works with it
+- `--port N`: port for `--serve`, 8765 if you leave it out
+- `--no-browser`: with `--serve`, don't open the page in a browser
 
 The three password options can't be combined with each other, but any of them works with `--hash`. I kept `--password` for quick tries and scripts, though it ends up in shell history and the process list, so the tool prints a warning every time. The report never echoes the password. Bad input (unreadable wordlist, unknown algorithm, empty hash) exits with code 2.
+
+## Web UI
+
+`python -m auditor --serve` starts a small web page at http://127.0.0.1:8765 and opens it in your browser. It has the same two checks as the command line, a password tab and a hash tab. The page talks to a Python process on your own computer, and the password is not saved or logged. Ctrl+C stops it.
+
+It is meant for local use only. I did not harden it for anything beyond that, so do not put it on a network. There is no framework and no build step, just three static files and the standard library, which is how the no-dependencies line stays true.
 
 ## How the score works
 
@@ -100,6 +109,7 @@ I ended up with both, kept apart. The label comes from the rules, the times come
 - Repeated short blocks mostly slip through. `abababababababab` gets 61 (Fair).
 - Hex length detection is a guess, and SHA-3, BLAKE2, `hash:salt` pairs and MySQL formats aren't recognized.
 - The guess rates, the non-ASCII pool size and the two hash floors are all my own assumptions.
+- The web UI sends the text to the local server after a short pause as you type, so it is only as private as your own computer.
 
 ## One fact about hashing
 
@@ -112,7 +122,7 @@ pip install -r requirements.txt
 python -m pytest
 ```
 
-29 tests cover empty and very long passwords, common and strong passwords, each hash format, the algorithm override and a few CLI runs. A GitHub Actions workflow runs them on Python 3.10, 3.11 and 3.12.
+41 tests cover empty and very long passwords, common and strong passwords, each hash format, the algorithm override and a few CLI runs. A GitHub Actions workflow runs them on Python 3.10, 3.11 and 3.12.
 
 ## License
 
