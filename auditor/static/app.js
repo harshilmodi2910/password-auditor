@@ -150,7 +150,9 @@ function setupBar(meta) {
   for (const band of labelBands(meta)) {
     const segment = el("div", undefined, "segment");
     segment.style.flex = `${bandEnd(band, meta) - band.floor} 1 0`;
-    segment.append(el("div", undefined, "segment-fill"));
+    const track = el("div", undefined, "segment-track");
+    track.append(el("div", undefined, "segment-fill"));
+    segment.append(track, el("div", band.label));
     $("bar").append(segment);
   }
 }
@@ -162,7 +164,9 @@ function renderBar(result, meta) {
   $("bar").dataset.level = level;
   bands.forEach((band, i) => {
     const part = (result.score - band.floor) / (bandEnd(band, meta) - band.floor);
-    const fill = $("bar").children[i].firstChild;
+    const segment = $("bar").children[i];
+    segment.dataset.current = String(band.label === result.label);
+    const fill = segment.querySelector(".segment-fill");
     fill.style.transform = `scaleX(${Math.min(Math.max(part, 0), 1)})`;
   });
 }
@@ -185,25 +189,36 @@ function setupEstimates(meta) {
   $("estimate-note").textContent = meta.estimate_note;
 }
 
-function addRule(list, name, value, how) {
+function addRule(list, name, value) {
   const row = el("div");
   row.append(el("dt", name), el("dd", value, "value"));
-  if (how) row.append(el("dd", how, "how"));
   list.append(row);
+  return row;
+}
+
+// The small bar shows how much of the whole score this part is worth.
+function addPoints(name, points, maxScore, how) {
+  const row = addRule($("points"), name, points);
+  const share = el("dd", undefined, "share");
+  share.setAttribute("aria-hidden", "true");
+  const fill = el("div", undefined, "share-fill");
+  fill.style.width = `${(points / maxScore) * 100}%`;
+  share.append(fill);
+  row.append(share, el("dd", how, "how"));
 }
 
 function setupScoring(meta) {
   const { length, variety, patterns, distinct } = meta.points;
-  const points = $("points");
-  addRule(points, "Length", length.max,
+  const total = meta.max_score;
+  addPoints("Length", length.max, total,
     `Scales up to ${length.full_at} characters, which gets all the points.`);
-  addRule(points, "Variety", variety.max,
+  addPoints("Variety", variety.max, total,
     `${variety.per_class} for each of lowercase, uppercase, digits and symbols. ` +
     "Non-ASCII characters count as symbols.");
-  addRule(points, "Patterns", patterns.max,
+  addPoints("Patterns", patterns.max, total,
     `Minus ${patterns.penalty} for repeated characters (aaa), ` +
     `minus ${patterns.penalty} for a sequence (abc, 321).`);
-  addRule(points, "Distinct characters", distinct.max,
+  addPoints("Distinct characters", distinct.max, total,
     `Scales up to ${distinct.full_at} different characters.`);
 
   for (const cap of meta.caps) {
@@ -221,8 +236,8 @@ function renderPassword(result, meta) {
   renderBar(result, meta);
   $("common-banner").hidden = !result.in_common_list;
   setText($("length"), result.length);
-  setText($("classes"),
-    result.character_classes.map((key) => meta.class_names[key]).join(", ") || "n/a");
+  const types = result.character_classes.map((key) => meta.class_names[key]);
+  setList($("classes"), types.length ? types : ["n/a"]);
   setList($("issues"), result.issues.length ? result.issues : ["No problems found"]);
   for (const estimate of result.estimates) {
     setText($(`time-${estimate.scenario}`), estimate.average_time);
@@ -268,7 +283,7 @@ function renderHash(result) {
   setText($("badge"), tier.text);
   $("badge").dataset.level = tier.level;
   $("candidates").replaceChildren(...result.candidates.map((candidate) => {
-    const row = el("div");
+    const row = el("div", undefined, "card");
     row.append(el("dt", candidate.algorithm), el("dd", candidate.reason));
     return row;
   }));

@@ -11,6 +11,7 @@
 </head>
 <body>
   <header class="page-header">
+    <img src="/static/favicon.svg" alt="" width="28" height="28">
     <h1>password-auditor</h1>
     <span class="tag">estimator, not a cracking tool</span>
     <button type="button" id="theme-toggle" class="button">Light theme</button>
@@ -26,85 +27,111 @@
     </div>
 
     <section role="tabpanel" id="panel-password" aria-labelledby="tab-password">
-      <label for="password">Password to check</label>
-      <div class="input-row">
+      <label for="password" class="question">Password to check</label>
+      <div class="field">
         <input type="password" id="password" autocomplete="new-password" spellcheck="false" autocapitalize="off">
         <button type="button" id="password-show" class="button" aria-pressed="false" aria-label="Show password">Show</button>
         <button type="button" id="password-clear" class="button" aria-label="Clear password">Clear</button>
       </div>
 
-      <div aria-live="polite">
+      <div class="results" aria-live="polite">
         <p id="password-empty" class="empty">Type a password to see a score. It is checked by the Python process on this computer and is not saved or logged.</p>
         <p id="password-error" class="message" hidden></p>
 
-        <div id="password-results" hidden>
-          <p class="score-line">
-            <span class="score"><span id="score"></span><span class="score-max"> / <span id="score-max"></span></span></span>
-            <span id="score-label" class="score-label"></span>
-          </p>
-          <div id="bar" class="bar" aria-hidden="true"></div>
+        <div id="password-results" class="stack" hidden>
+          <div class="card">
+            <div class="score-line">
+              <p class="score"><span id="score"></span><span class="score-max"> / <span id="score-max"></span></span></p>
+              <p id="score-label" class="pill score-label"></p>
+            </div>
+            <div id="bar" class="bar" aria-hidden="true"></div>
+          </div>
 
-          <p id="common-banner" class="banner" hidden>This password is in the common list, so an attacker would try it almost immediately. The times below only apply to a blind brute force.</p>
+          <p id="common-banner" class="message" hidden>This password is in the common list, so an attacker would try it almost immediately. The times below only apply to a blind brute force.</p>
 
-          <dl class="facts">
-            <div><dt>Length</dt><dd id="length" class="mono"></dd></div>
-            <div><dt>Uses</dt><dd id="classes"></dd></div>
-            <div><dt>Problems</dt><dd><ul id="issues"></ul></dd></div>
-          </dl>
+          <div class="facts">
+            <div class="card">
+              <h2>Length</h2>
+              <p id="length" class="big"></p>
+            </div>
+            <div class="card">
+              <h2>Character types</h2>
+              <ul id="classes" class="types"></ul>
+            </div>
+            <div class="card">
+              <h2>Problems</h2>
+              <ul id="issues" class="issues"></ul>
+            </div>
+          </div>
 
-          <h2 id="estimate-heading">Brute force estimate (average case)</h2>
-          <!-- roles are spelled out because the narrow layout changes display,
-               and some browsers then stop treating it as a table -->
-          <table role="table" class="estimates" aria-labelledby="estimate-heading">
-            <thead role="rowgroup">
-              <tr role="row">
-                <th role="columnheader" scope="col">Scenario</th>
-                <th role="columnheader" scope="col">Assumed rate</th>
-                <th role="columnheader" scope="col">Average time</th>
-              </tr>
-            </thead>
-            <tbody role="rowgroup" id="estimates"></tbody>
-          </table>
-          <p id="estimate-note" class="note"></p>
+          <div class="card">
+            <h2 id="estimate-heading">Brute force estimate (average case)</h2>
+            <!-- roles are spelled out because the narrow layout changes display,
+                 and some browsers then stop treating it as a table -->
+            <table role="table" class="estimates" aria-labelledby="estimate-heading">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th role="columnheader" scope="col">Scenario</th>
+                  <th role="columnheader" scope="col">Assumed rate</th>
+                  <th role="columnheader" scope="col">Average time</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup" id="estimates"></tbody>
+            </table>
+            <p id="estimate-note" class="note"></p>
+          </div>
         </div>
       </div>
 
-      <details>
+      <details class="card">
         <summary>How this is scored</summary>
         <h3>Points</h3>
-        <dl id="points" class="rules"></dl>
-        <h3>Caps</h3>
-        <p class="note">Applied after the points are added up.</p>
-        <dl id="caps" class="rules"></dl>
-        <h3>Labels</h3>
-        <dl id="bands" class="rules"></dl>
+        <dl id="points" class="points"></dl>
+        <div class="rule-columns">
+          <div>
+            <h3>Caps, applied after the points</h3>
+            <dl id="caps" class="rules"></dl>
+          </div>
+          <div>
+            <h3>Labels</h3>
+            <dl id="bands" class="rules"></dl>
+          </div>
+        </div>
       </details>
     </section>
 
     <section role="tabpanel" id="panel-hash" aria-labelledby="tab-hash" hidden>
-      <label for="hash">Hash to check</label>
-      <textarea id="hash" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+      <label for="hash" class="question">Hash to check</label>
+      <div class="field field-tall">
+        <textarea id="hash" rows="3" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+      </div>
 
-      <div class="examples">
-        <span id="examples-label">Examples, all of the word "password":</span>
-        <div class="chips" role="group" aria-labelledby="examples-label">
-          <button type="button" class="button" data-hash="5f4dcc3b5aa765d61d8327deb882cf99">MD5</button>
-          <button type="button" class="button" data-hash="5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8">SHA-1</button>
-          <button type="button" class="button" data-hash="5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8">SHA-256</button>
+      <div class="hash-options">
+        <div>
+          <p id="examples-label" class="small-label">Examples, all of the word "password"</p>
+          <div class="chips" role="group" aria-labelledby="examples-label">
+            <button type="button" class="button" data-hash="5f4dcc3b5aa765d61d8327deb882cf99">MD5</button>
+            <button type="button" class="button" data-hash="5baa61e4c9b93f3f0682250b6cf8331b7ee68fd8">SHA-1</button>
+            <button type="button" class="button" data-hash="5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8">SHA-256</button>
+          </div>
+        </div>
+        <div>
+          <label for="algorithm" class="small-label">Algorithm</label>
+          <select id="algorithm">
+            <option value="">Detect automatically</option>
+          </select>
         </div>
       </div>
 
-      <label for="algorithm">Algorithm</label>
-      <select id="algorithm">
-        <option value="">Detect automatically</option>
-      </select>
-
-      <div aria-live="polite">
+      <div class="results" aria-live="polite">
         <p id="hash-empty" class="empty">Paste a hash to see which algorithm it looks like and whether that algorithm is a poor choice for storing passwords.</p>
         <p id="hash-error" class="message" hidden></p>
 
-        <div id="hash-results" hidden>
-          <p class="rating"><span class="rating-name">Rating</span> <span id="badge" class="badge"></span></p>
+        <div id="hash-results" class="stack" hidden>
+          <div class="card rating">
+            <h2>Rating</h2>
+            <p id="badge" class="pill badge"></p>
+          </div>
           <dl id="candidates" class="candidates"></dl>
           <ul id="notes" class="notes"></ul>
         </div>
